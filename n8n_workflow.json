@@ -1,0 +1,198 @@
+{
+  "name": "AMFI Fund Holdings Auto-Scraper",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cron-monthly",
+      "name": "Monthly Cron (5th of month, 9 AM IST)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 300],
+      "notes": "Triggers on the 5th of every month. AMFI publishes portfolio data by the 10th of next month, so 5th gives enough buffer.",
+      "parameters_note": "In N8N UI: Set to 'Monthly', day=5, time=09:00 IST"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Check if today is the 5th of the month (IST)\nconst now = new Date();\nconst ist = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));\nconst day = ist.getDate();\n\nif (day !== 5) {\n  return [{ json: { skip: true, reason: `Today is day ${day}, not 5th. Skipping.` } }];\n}\n\n// Compute last month's portfolio date string\nconst months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];\nconst lastMonth = ist.getMonth() === 0 ? 11 : ist.getMonth() - 1;\nconst year = ist.getMonth() === 0 ? ist.getFullYear() - 1 : ist.getFullYear();\nconst portfolioDate = `${months[lastMonth]} ${year}`;\n\nreturn [{ json: { skip: false, portfolioDate, triggerTime: ist.toISOString() } }];"
+      },
+      "id": "check-date",
+      "name": "Check: Is it the 5th?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [380, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": false, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.skip }}",
+              "rightValue": false,
+              "operator": { "type": "boolean", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-should-run",
+      "name": "Should Run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [580, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8000/admin/reload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify([]) }}",
+        "options": { "timeout": 120000 }
+      },
+      "id": "trigger-reload",
+      "name": "POST /admin/reload (Trigger Scraper)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 200],
+      "notes": "Calls the dashboard's /admin/reload endpoint which internally runs amfi_scraper.py for all funds. Empty array [] = scrape all."
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = $input.first().json.results || [];\nconst successes = results.filter(r => r.status === 'success');\nconst errors = results.filter(r => r.status === 'error');\nconst fallbacks = results.filter(r => r.source === 'playwright' || r.source === 'moneycontrol_fallback');\n\nlet summary = `✅ Scrape complete — ${successes.length}/${results.length} funds OK`;\nif (errors.length > 0) {\n  summary += `\\n❌ Failed: ${errors.map(r => r.fund_id).join(', ')}`;\n}\nif (fallbacks.length > 0) {\n  summary += `\\n⚠️ Used fallback scraper: ${fallbacks.map(r => r.fund_id).join(', ')}`;\n}\n\nreturn [{ json: { summary, successes: successes.length, errors: errors.length, fallbacks: fallbacks.length, results } }];"
+      },
+      "id": "check-results",
+      "name": "Parse Scrape Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "leftValue": "={{ $json.errors }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ]
+        }
+      },
+      "id": "if-errors",
+      "name": "Any Errors?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1220, 200]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=⚠️ AMFI Scraper Alert\n\n{{ $json.summary }}\n\nTime: {{ $now }}\nPlease check dashboard /api/scrape-log for details.",
+        "additionalFields": {}
+      },
+      "id": "telegram-alert",
+      "name": "Telegram Alert (on errors)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1440, 120],
+      "notes": "Replace YOUR_TELEGRAM_CHAT_ID with your chat ID. Add Telegram credentials in N8N settings."
+    },
+    {
+      "parameters": {
+        "operation": "insert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "mode": "list",
+          "value": "scrape_log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "source": "n8n_workflow",
+            "status": "={{ $json.errors > 0 ? 'partial_error' : 'success' }}",
+            "holdings_found": "={{ $json.successes }}",
+            "error_msg": "={{ $json.summary }}"
+          }
+        }
+      },
+      "id": "log-result",
+      "name": "Log to DB (scrape_log)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [1440, 320],
+      "notes": "Add your PostgreSQL credentials in N8N. Logs each workflow run."
+    },
+    {
+      "parameters": {
+        "content": "## AMFI Holdings Auto-Scraper Workflow\n\n**Schedule**: 5th of every month, 9 AM IST\n\n**Flow**:\n1. Cron trigger\n2. Check if today is the 5th (guard against re-runs)\n3. POST to dashboard `/admin/reload` → triggers `amfi_scraper.py`\n4. Parse results → alert on errors via Telegram\n5. Log run to `scrape_log` table\n\n**To set up**:\n- Add PostgreSQL credentials (host: localhost, db: postgres)\n- Add Telegram Bot credentials (optional, for alerts)\n- Change cron to run on 5th of month in Schedule settings\n- Make sure uvicorn dashboard is running before workflow fires",
+        "height": 280,
+        "width": 400
+      },
+      "id": "sticky-note",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [180, 520]
+    }
+  ],
+  "connections": {
+    "Monthly Cron (5th of month, 9 AM IST)": {
+      "main": [[{ "node": "Check: Is it the 5th?", "type": "main", "index": 0 }]]
+    },
+    "Check: Is it the 5th?": {
+      "main": [[{ "node": "Should Run?", "type": "main", "index": 0 }]]
+    },
+    "Should Run?": {
+      "main": [
+        [{ "node": "POST /admin/reload (Trigger Scraper)", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "POST /admin/reload (Trigger Scraper)": {
+      "main": [[{ "node": "Parse Scrape Results", "type": "main", "index": 0 }]]
+    },
+    "Parse Scrape Results": {
+      "main": [[{ "node": "Any Errors?", "type": "main", "index": 0 }]]
+    },
+    "Any Errors?": {
+      "main": [
+        [
+          { "node": "Telegram Alert (on errors)", "type": "main", "index": 0 },
+          { "node": "Log to DB (scrape_log)", "type": "main", "index": 0 }
+        ],
+        [{ "node": "Log to DB (scrape_log)", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": ["mutual-fund", "amfi", "iNAV", "scraper"],
+  "triggerCount": 0,
+  "updatedAt": "2026-02-27T09:00:00.000Z",
+  "versionId": "1"
+}

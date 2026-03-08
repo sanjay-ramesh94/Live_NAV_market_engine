@@ -1,0 +1,500 @@
+{
+    "cash_pct": 0.0495,
+    "holdings": [
+        {
+            "symbol": "RELIANCE.NS",
+            "name": "Reliance Industries Ltd.",
+            "weight": 0.0946
+        },
+        {
+            "symbol": "JIOFIN.NS",
+            "name": "JIO Financial Services Ltd.",
+            "weight": 0.0562
+        },
+        {
+            "symbol": "RBLBANK.NS",
+            "name": "RBL Bank Ltd.",
+            "weight": 0.0414
+        },
+        {
+            "symbol": "AEGISCHEM.NS",
+            "name": "Aegis Logistics Ltd.",
+            "weight": 0.0352
+        },
+        {
+            "symbol": "ICICIBANK.NS",
+            "name": "ICICI Bank Ltd.",
+            "weight": 0.030299999999999997
+        },
+        {
+            "symbol": "ADANIPOWER.NS",
+            "name": "Adani Power Ltd.",
+            "weight": 0.029900000000000003
+        },
+        {
+            "symbol": "SUNTV.NS",
+            "name": "Sun TV Network Ltd.",
+            "weight": 0.0298
+        },
+        {
+            "symbol": "PEL.NS",
+            "name": "Piramal Finance Ltd.",
+            "weight": 0.0276
+        },
+        {
+            "symbol": "ANANDRATHI.NS",
+            "name": "Anand Rathi Wealth Ltd.",
+            "weight": 0.025
+        },
+        {
+            "symbol": "POLYMED.NS",
+            "name": "Poly Medicure Ltd.",
+            "weight": 0.0242
+        },
+        {
+            "symbol": "VENTIVE.NS",
+            "name": "Ventive Hospitality Ltd.",
+            "weight": 0.0222
+        },
+        {
+            "symbol": "ASTERDM.NS",
+            "name": "Aster DM Healthcare Ltd.",
+            "weight": 0.021
+        },
+        {
+            "symbol": "HFCL.NS",
+            "name": "HFCL Ltd.",
+            "weight": 0.0195
+        },
+        {
+            "symbol": "BIKAJI.NS",
+            "name": "Bikaji Foods International Ltd.",
+            "weight": 0.018799999999999997
+        },
+        {
+            "symbol": "ADANIENT.NS",
+            "name": "Adani Enterprises Ltd.",
+            "weight": 0.018500000000000003
+        },
+        {
+            "symbol": "CGCL.NS",
+            "name": "Capri Global Capital Ltd.",
+            "weight": 0.0176
+        },
+        {
+            "symbol": "NBCC.NS",
+            "name": "NBCC (India) Ltd.",
+            "weight": 0.0174
+        },
+        {
+            "symbol": "ADANIGREEN.NS",
+            "name": "Adani Green Energy Ltd.",
+            "weight": 0.0172
+        },
+        {
+            "symbol": "BAYERCROP.NS",
+            "name": "Bayer CropScience Ltd.",
+            "weight": 0.0171
+        },
+        {
+            "symbol": "ARVIND.NS",
+            "name": "Arvind Ltd.",
+            "weight": 0.017
+        },
+        {
+            "symbol": "VIYASH.NS",
+            "name": "Viyash Scientific Limited",
+            "weight": 0.0168
+        },
+        {
+            "symbol": "USHAMART.NS",
+            "name": "Usha Martin Ltd.",
+            "weight": 0.016
+        },
+        {
+            "symbol": "ABLB.NS",
+            "name": "Aditya Birla Lifestyle Brands Ltd.",
+            "weight": 0.015300000000000001
+        },
+        {
+            "symbol": "PFIZER.NS",
+            "name": "Pfizer Ltd.",
+            "weight": 0.014499999999999999
+        },
+        {
+            "symbol": "ZYDUSWELL.NS",
+            "name": "Zydus Wellness Ltd.",
+            "weight": 0.013999999999999999
+        },
+        {
+            "symbol": "MINDACORP.NS",
+            "name": "Minda Corporation Ltd.",
+            "weight": 0.0132
+        },
+        {
+            "symbol": "MARATHON.NS",
+            "name": "Marathon Nextgen Realty Ltd.",
+            "weight": 0.0125
+        },
+        {
+            "symbol": "WELENT.NS",
+            "name": "Welspun Enterprises Ltd.",
+            "weight": 0.0116
+        },
+        {
+            "symbol": "WELCORP.NS",
+            "name": "Welspun Corp Ltd.",
+            "weight": 0.0115
+        },
+        {
+            "symbol": "STAR.NS",
+            "name": "Strides Pharma Science Ltd.",
+            "weight": 0.011399999999999999
+        },
+        {
+            "symbol": "RUSTOMJEE.NS",
+            "name": "Keystone Realtors Ltd.",
+            "weight": 0.0113
+        },
+        {
+            "symbol": "MOTHERSON.NS",
+            "name": "Samvardhana Motherson International Ltd.",
+            "weight": 0.0109
+        },
+        {
+            "symbol": "JUBLPHARMA.NS",
+            "name": "Jubilant Pharmova Ltd.",
+            "weight": 0.0106
+        },
+        {
+            "symbol": "KTKBANK.NS",
+            "name": "The Karnataka Bank Ltd.",
+            "weight": 0.0098
+        },
+        {
+            "symbol": "GLAND.NS",
+            "name": "Gland Pharma Ltd.",
+            "weight": 0.0095
+        },
+        {
+            "symbol": "NCC.NS",
+            "name": "NCC Ltd.",
+            "weight": 0.009399999999999999
+        },
+        {
+            "symbol": "EIDPARRY.NS",
+            "name": "E.I.D. - Parry (India) Ltd.",
+            "weight": 0.0092
+        },
+        {
+            "symbol": "JUSTDIAL.NS",
+            "name": "Just Dial Ltd.",
+            "weight": 0.0092
+        },
+        {
+            "symbol": "ORCHPHARMA.NS",
+            "name": "Orchid Pharma Ltd.",
+            "weight": 0.0088
+        },
+        {
+            "symbol": "ANTHEM.NS",
+            "name": "Anthem Biosciences Ltd.",
+            "weight": 0.008100000000000001
+        },
+        {
+            "symbol": "AFCONS.NS",
+            "name": "Afcons Infrastructure Ltd.",
+            "weight": 0.008
+        },
+        {
+            "symbol": "JMFINANCIL.NS",
+            "name": "JM Financial Ltd.",
+            "weight": 0.0079
+        },
+        {
+            "symbol": "HDFCLIFE.NS",
+            "name": "HDFC Life Insurance Co Ltd.",
+            "weight": 0.0062
+        },
+        {
+            "symbol": "ALIVUS.NS",
+            "name": "Alivus Life Sciences Ltd.",
+            "weight": 0.0060999999999999995
+        },
+        {
+            "symbol": "AARTIIND.NS",
+            "name": "Aarti Industries Ltd.",
+            "weight": 0.005699999999999999
+        },
+        {
+            "symbol": "TVSSRICHAK.NS",
+            "name": "TVS Srichakra Ltd.",
+            "weight": 0.005600000000000001
+        },
+        {
+            "symbol": "IRB.NS",
+            "name": "IRB Infrastructure Developers Ltd.",
+            "weight": 0.005600000000000001
+        },
+        {
+            "symbol": "EPL.NS",
+            "name": "EPL Ltd.",
+            "weight": 0.0055000000000000005
+        },
+        {
+            "symbol": "WELSPUNLIV.NS",
+            "name": "Welspun Living Ltd.",
+            "weight": 0.0055000000000000005
+        },
+        {
+            "symbol": ").NS",
+            "name": ")",
+            "weight": 0.0053
+        },
+        {
+            "symbol": "GSFC.NS",
+            "name": "Gujarat State Fertilizers & Chemicals Ltd.",
+            "weight": 0.0052
+        },
+        {
+            "symbol": "JUNIPER.NS",
+            "name": "Juniper Hotels Ltd.",
+            "weight": 0.005
+        },
+        {
+            "symbol": "HDFCBANK.NS",
+            "name": "HDFC Bank Ltd.",
+            "weight": 0.0048
+        },
+        {
+            "symbol": "PARK.NS",
+            "name": "Apeejay Surrendra Park Hotels Ltd.",
+            "weight": 0.004699999999999999
+        },
+        {
+            "symbol": "ABFRL.NS",
+            "name": "Aditya Birla Fashion and Retail Ltd.",
+            "weight": 0.0044
+        },
+        {
+            "symbol": "KPRMILL.NS",
+            "name": "K.P.R. Mill Ltd.",
+            "weight": 0.0042
+        },
+        {
+            "symbol": "APTUS.NS",
+            "name": "Aptus Value Housing Finance India Ltd.",
+            "weight": 0.0037
+        },
+        {
+            "symbol": "BBOX.NS",
+            "name": "Black Box Ltd.",
+            "weight": 0.0034999999999999996
+        },
+        {
+            "symbol": "INDOCO.NS",
+            "name": "Indoco Remedies Ltd.",
+            "weight": 0.0033
+        },
+        {
+            "symbol": "NITINSPIN.NS",
+            "name": "Nitin Spinners Ltd.",
+            "weight": 0.0033
+        },
+        {
+            "symbol": "BASF.NS",
+            "name": "BASF India Ltd.",
+            "weight": 0.0031
+        },
+        {
+            "symbol": "BALRAMCHIN.NS",
+            "name": "Balrampur Chini Mills Ltd.",
+            "weight": 0.0029
+        },
+        {
+            "symbol": "SULA.NS",
+            "name": "Sula Vineyards Ltd.",
+            "weight": 0.0028000000000000004
+        },
+        {
+            "symbol": "BATAINDIA.NS",
+            "name": "Bata India Ltd.",
+            "weight": 0.0028000000000000004
+        },
+        {
+            "symbol": "RISHABH.NS",
+            "name": "Rishabh Instruments Ltd.",
+            "weight": 0.0026
+        },
+        {
+            "symbol": "MAHSEAMLES.NS",
+            "name": "Maharashtra Seamless Ltd.",
+            "weight": 0.0025
+        },
+        {
+            "symbol": "MANINFRA.NS",
+            "name": "Man Infraconstruction Ltd.",
+            "weight": 0.0024
+        },
+        {
+            "symbol": "SUVEN.NS",
+            "name": "Suven Life Sciences Ltd.",
+            "weight": 0.0023
+        },
+        {
+            "symbol": "SMSPHARMA.NS",
+            "name": "SMS Pharmaceuticals Ltd.",
+            "weight": 0.0022
+        },
+        {
+            "symbol": ").NS",
+            "name": ")",
+            "weight": 0.0022
+        },
+        {
+            "symbol": "OSWAL.NS",
+            "name": "Oswal Pumps Ltd.",
+            "weight": 0.0021
+        },
+        {
+            "symbol": "CASTROLIND.NS",
+            "name": "Castrol India Ltd.",
+            "weight": 0.0021
+        },
+        {
+            "symbol": "VINATIORGA.NS",
+            "name": "Vinati Organics Ltd.",
+            "weight": 0.002
+        },
+        {
+            "symbol": "SPAL.NS",
+            "name": "S.P. Apparels Ltd.",
+            "weight": 0.002
+        },
+        {
+            "symbol": "EMBASSY.NS",
+            "name": "Embassy Developments Ltd.",
+            "weight": 0.0019
+        },
+        {
+            "symbol": "HSCL.NS",
+            "name": "Himadri Speciality Chemical Ltd.",
+            "weight": 0.0019
+        },
+        {
+            "symbol": "ORISSAMINE.NS",
+            "name": "Orissa Minerals Development Company Ltd.",
+            "weight": 0.0018
+        },
+        {
+            "symbol": "INTELLECT.NS",
+            "name": "Intellect Design Arena Ltd.",
+            "weight": 0.0017000000000000001
+        },
+        {
+            "symbol": "PRIMESECU.NS",
+            "name": "Prime Securities Ltd.",
+            "weight": 0.0017000000000000001
+        },
+        {
+            "symbol": ").NS",
+            "name": ")",
+            "weight": 0.0017000000000000001
+        },
+        {
+            "symbol": "CAPACITE.NS",
+            "name": "Capacit'e Infraprojects Ltd.",
+            "weight": 0.0016
+        },
+        {
+            "symbol": "EXICOM.NS",
+            "name": "Exicom Tele-Systems Ltd.",
+            "weight": 0.0016
+        },
+        {
+            "symbol": "DIGITIDE.NS",
+            "name": "Digitide Solutions Ltd.",
+            "weight": 0.0011
+        },
+        {
+            "symbol": "MHRIL.NS",
+            "name": "Mahindra Holidays & Resorts India Ltd.",
+            "weight": 0.0011
+        },
+        {
+            "symbol": "INDIANHUME.NS",
+            "name": "Indian Hume Pipe Company Ltd.",
+            "weight": 0.0011
+        },
+        {
+            "symbol": "NEWGEN.NS",
+            "name": "Newgen Software Technologies Ltd.",
+            "weight": 0.0011
+        },
+        {
+            "symbol": "GRAPHITE.NS",
+            "name": "Graphite India Ltd.",
+            "weight": 0.001
+        },
+        {
+            "symbol": "SANOFI.NS",
+            "name": "Sanofi India Ltd.",
+            "weight": 0.0009
+        },
+        {
+            "symbol": "ETHOSLTD.NS",
+            "name": "Ethos Ltd.",
+            "weight": 0.0009
+        },
+        {
+            "symbol": "KALAMANDIR.NS",
+            "name": "Sai Silks (Kalamandir) Ltd.",
+            "weight": 0.0009
+        },
+        {
+            "symbol": "VPRPL.NS",
+            "name": "Vishnu Prakash R Punglia Ltd.",
+            "weight": 0.0008
+        },
+        {
+            "symbol": "ORIENTHOT.NS",
+            "name": "Oriental Hotels Ltd.",
+            "weight": 0.0008
+        },
+        {
+            "symbol": ").NS",
+            "name": ")",
+            "weight": 0.0007000000000000001
+        },
+        {
+            "symbol": "BESTAGRO.NS",
+            "name": "Best Agrolife Ltd.",
+            "weight": 0.0005
+        },
+        {
+            "symbol": "GILLETTE.NS",
+            "name": "Gillette India Ltd.",
+            "weight": 0.0005
+        },
+        {
+            "symbol": "STANLEY.NS",
+            "name": "Stanley Lifestyles Ltd.",
+            "weight": 0.0005
+        },
+        {
+            "symbol": "RAVINDRA.NS",
+            "name": "Ravindra Energy Ltd.",
+            "weight": 0.0004
+        },
+        {
+            "symbol": "PRIMO.NS",
+            "name": "Primo Chemicals Ltd.",
+            "weight": 0.0003
+        },
+        {
+            "symbol": "OMINFRA.NS",
+            "name": "Om Infra Ltd.",
+            "weight": 0.0
+        }
+    ]
+}

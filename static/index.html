@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Fund iNAV — Real-Time Mutual Fund NAV Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            /* Core Colors - Modern FinTech Aesthetic */
+            --bg-base: #030712;
+            --bg-surface: #0b1121;
+            --bg-surface-hover: #111827;
+
+            --card-base: rgba(17, 24, 39, 0.7);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-border-hover: rgba(99, 102, 241, 0.3);
+
+            --accent-primary: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+
+            --status-positive: #10b981;
+            --status-positive-bg: rgba(16, 185, 129, 0.1);
+            --status-negative: #ef4444;
+            --status-negative-bg: rgba(239, 68, 68, 0.1);
+            --status-neutral: #f59e0b;
+            --status-neutral-bg: rgba(245, 158, 11, 0.1);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+
+            /* Typography */
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Space Grotesk', ui-monospace, SFMono-Regular, monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background:
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        /* ── HEADER ─────────────────────────────────────────────────────────── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(3, 7, 18, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--card-border);
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand-text h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .hd-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .market-status {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .market-status.open {
+            background: var(--status-positive-bg);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: var(--status-positive);
+        }
+
+        .market-status.closed {
+            background: var(--status-negative-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--status-negative);
+        }
+
+        .market-status .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .market-status.open .indicator {
+            background: var(--status-positive);
+            box-shadow: 0 0 8px var(--status-positive);
+        }
+
+        .market-status.closed .indicator {
+            background: var(--status-negative);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #818cf8;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+        }
+
+        .live-badge .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #818cf8;
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.8);
+                box-shadow: 0 0 0 0 rgba(129, 140, 248, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(129, 140, 248, 0);
+            }
+
+            100% {
+                transform: scale(0.8);
+                box-shadow: 0 0 0 0 rgba(129, 140, 248, 0);
+            }
+        }
+
+        /* ── LAYOUT ─────────────────────────────────────────────────────────── */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+        }
+
+        /* ── SEARCH SECTION ─────────────────────────────────────────────────── */
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto 1rem;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1.25rem;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        #search-input {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.25rem 1.25rem 1.25rem 3.5rem;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 1.1rem;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        #search-input:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        #search-input:focus {
+            border-color: var(--accent-primary);
+            background: var(--bg-surface-hover);
+            box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        #search-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ── FUND GRID ──────────────────────────────────────────────────────── */
+        #fund-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .fund-card {
+            background: var(--card-base);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fund-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+            mix-blend-mode: overlay;
+        }
+
+        .fund-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-border-hover);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            background: var(--bg-surface-hover);
+        }
+
+        .fund-card.active {
+            border-color: var(--accent-primary);
+            background: rgba(30, 41, 59, 0.6);
+            box-shadow: 0 0 0 1px var(--accent-primary), 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .fund-card.active::before {
+            opacity: 0.05;
+        }
+
+        .fc-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .fc-name {
+            font-size: 1.1rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text-primary);
+        }
+
+        .fc-amc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .fc-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            text-transform: uppercase;
+        }
+
+        .pill-cat {
+            background: rgba(99, 102, 241, 0.15);
+            color: #a5b4fc;
+        }
+
+        .pill-risk-very {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+        }
+
+        .pill-risk-high {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+        }
+
+        .pill-risk-mod {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+        }
+
+        .fc-holdings-count {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ── DASHBOARD AREA ─────────────────────────────────────────────────── */
+        #dashboard-area {
+            display: none;
+            flex-direction: column;
+            gap: 2rem;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #dashboard-area.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Hero / Metrics Card */
+        .metrics-hero {
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.9), rgba(11, 17, 33, 0.95));
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .metrics-hero::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 40%;
+            background: var(--accent-gradient);
+            opacity: 0.05;
+            mask-image: linear-gradient(to left, black, transparent);
+            -webkit-mask-image: linear-gradient(to left, black, transparent);
+        }
+
+        .ht-info {
+            flex: 1 1 300px;
+            z-index: 1;
+        }
+
+        .ht-label {
+            font-size: 0.8rem;
+            color: var(--accent-primary);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .ht-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ht-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .ht-delta {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: var(--bg-surface);
+        }
+
+        .ht-delta.positive {
+            background: var(--status-positive-bg);
+            color: var(--status-positive);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .ht-delta.negative {
+            background: var(--status-negative-bg);
+            color: var(--status-negative);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .ht-delta.neutral {
+            background: var(--status-neutral-bg);
+            color: var(--status-neutral);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .ht-metrics {
+            display: flex;
+            gap: 3rem;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .metric-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .metric-value-primary {
+            font-family: var(--font-mono);
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -2px;
+        }
+
+        .metric-value-secondary {
+            font-family: var(--font-mono);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .metric-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            transition: width 1s linear;
+        }
+
+        /* ── MAIN CONTENT GRID ─────────────────────────────────────────────── */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media(min-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .section-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 1.2em;
+            background: var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        /* ── CHART PANEL ────────────────────────────────────────────────────── */
+        .panel {
+            background: var(--card-base);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .chart-container {
+            height: 300px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ── TABLE STYLING ──────────────────────────────────────────────────── */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            text-align: left;
+        }
+
+        thead th {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 1rem 1.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        thead th.num-col {
+            text-align: right;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        tbody td {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody td.num-col {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+        }
+
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .stock-sym {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .stock-name {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+
+        .weight-cell {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .w-bar-bg {
+            width: 60px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .w-bar-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 3px;
+        }
+
+        .txt-pos {
+            color: var(--status-positive);
+        }
+
+        .txt-neg {
+            color: var(--status-negative);
+        }
+
+        .txt-neu {
+            color: var(--text-muted);
+        }
+
+        /* ── COMPONENTS ─────────────────────────────────────────────────────── */
+        .spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+            gap: 1rem;
+            font-family: var(--font-mono);
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--card-border);
+            margin-top: auto;
+        }
+
+        /* ── RESPONSIVE ─────────────────────────────────────────────────────── */
+        @media(max-width: 768px) {
+            .container {
+                padding: 1.5rem 1rem;
+            }
+
+            .metrics-hero {
+                padding: 1.5rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+            }
+
+            .ht-metrics {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .metric-value-primary {
+                font-size: 3rem;
+            }
+
+            .hd-controls {
+                display: none;
+            }
+
+            /* Simplify header on mobile */
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">✨</div>
+            <div class="brand-text">
+                <h1>Fund iNAV Pro</h1>
+                <span>Real-Time Indicative Net Asset Value</span>
+            </div>
+        </div>
+        <div class="hd-controls">
+            <div class="market-status" id="market-status">
+                <div class="indicator"></div>
+                <span id="market-text">Checking Market...</span>
+                <span id="hd-timer" style="margin-left: 0.5rem; opacity: 0.7;">--</span>
+            </div>
+            <div class="live-badge">
+                <div class="pulse"></div> LIVE
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- SEARCH AREA -->
+        <div>
+            <div class="search-container">
+                <div class="search-input-wrapper">
+                    <span class="search-icon">⌘</span>
+                    <input id="search-input" type="text" placeholder="Search funds by name, AMC, or category..."
+                        autocomplete="off" />
+                </div>
+            </div>
+            <div id="fund-list"></div>
+        </div>
+
+        <!-- DASHBOARD AREA -->
+        <div id="dashboard-area">
+
+            <!-- Hero Metrics -->
+            <div class="metrics-hero">
+                <div class="ht-info">
+                    <div class="ht-label">Live Fund Tracker</div>
+                    <h2 class="ht-title" id="ht-name">--</h2>
+                    <div class="ht-subtitle" id="ht-meta">--</div>
+                    <div id="delta-badge" class="ht-delta neutral">
+                        <span>--</span>
+                    </div>
+                </div>
+
+                <div class="ht-metrics">
+                    <div class="metric-block">
+                        <div class="metric-label">Official AMFI NAV</div>
+                        <div class="metric-value-secondary" id="official-nav">₹0.00</div>
+                        <div class="metric-sub" id="official-date">As of previous close</div>
+                    </div>
+                    <div class="metric-block" style="text-align: right;">
+                        <div class="metric-label">Estimated iNAV Now</div>
+                        <div class="metric-value-primary" id="live-nav">₹0.00</div>
+                        <div class="metric-sub" id="live-date">Computing...</div>
+                    </div>
+                </div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="reload-prog" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Main Content: Chart & Table -->
+            <div class="content-grid">
+
+                <!-- Chart Panel -->
+                <div>
+                    <div class="section-header">Intraday Trend</div>
+                    <div class="panel">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;"
+                            id="chart-sub">
+                            Session data points
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="nav-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holdings Panel -->
+                <div>
+                    <div class="section-header">Live Portfolio Impact</div>
+                    <div class="panel" style="padding: 0; overflow: hidden;">
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Asset</th>
+                                        <th class="num-col">Allocation</th>
+                                        <th class="num-col">Prev Close</th>
+                                        <th class="num-col">Live Price</th>
+                                        <th class="num-col">Change</th>
+                                        <th class="num-col">NAV Impact</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="holdings-tbody">
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="loading-state">
+                                                Select a fund to view live portfolio dynamics.
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- /content-grid -->
+
+        </div> <!-- /dashboard-area -->
+
+    </div> <!-- /container -->
+
+    <footer>
+        Data provided "as is" for informational purposes. Live prices via Yahoo Finance. Official NAVs via AMFI.
+    </footer>
+
+    <script>
+        // ─────────────────────────────────────────────────────────────────────────
+        //  Config
+        // ─────────────────────────────────────────────────────────────────────────
+        const REFRESH_SECONDS = 30;
+        let selectedFund = null;
+        let countdown = REFRESH_SECONDS;
+        let countdownIv = null;
+        let navChart = null;
+        const navHistory = { labels: [], live: [], official: [] };
+
+        // ─────────────────────────────────────────────────────────────────────────
+        //  Chart Setup (Styled for Dark Mode)
+        // ─────────────────────────────────────────────────────────────────────────
+        function initChart() {
+            const ctx = document.getElementById('nav-chart').getContext('2d');
+
+            // Custom plugin to draw vertical line on hover
+            const verticalLinePlugin = {
+                id: 'verticalLine',
+                beforeDraw: chart => {
+                    if (chart.tooltip._active && chart.tooltip._active.length) {
+                        const activePoint = chart.tooltip._active[0];
+                        const ctx = chart.ctx;
+                        const x = activePoint.element.x;
+                        const topY = chart.scales.y.top;
+                        const bottomY = chart.scales.y.bottom;
+
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(x, topY);
+                        ctx.lineTo(x, bottomY);
+                        ctx.lineWidth = 1;
+                        ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+            };
+
+            navChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Live iNAV',
+                            data: [],
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 0,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#6366f1',
+                            pointBorderWidth: 2,
+                            tension: 0.4,
+                            fill: true,
+                        },
+                        {
+                            label: 'Official NAV',
+                            data: [],
+                            borderColor: 'rgba(148, 163, 184, 0.5)',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            tension: 0,
+                            fill: false,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false }, // Custom legend handled elsewhere or hidden
+                        tooltip: {
+                            backgroundColor: 'rgba(17, 24, 39, 0.95)',
+                            titleColor: '#94a3b8',
+                            titleFont: { family: 'Space Grotesk', size: 12 },
+                            bodyColor: '#f8fafc',
+                            bodyFont: { family: 'Space Grotesk', size: 14, weight: 'bold' },
+                            borderColor: 'rgba(255,255,255,0.08)',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: { label: c => `₹${c.parsed.y.toFixed(4)}` }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#64748b', font: { size: 11, family: 'Space Grotesk' }, maxTicksLimit: 6 },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#64748b', font: { size: 11, family: 'Space Grotesk' },
+                                callback: v => '₹' + v.toFixed(2)
+                            },
+                            grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false }
+                        }
+                    }
+                },
+                plugins: [verticalLinePlugin]
+            });
+        }
+
+        function pushChartPoint(liveNav, officialNav) {
+            const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            navHistory.labels.push(t);
+            navHistory.live.push(liveNav);
+            navHistory.official.push(officialNav);
+
+            if (navHistory.labels.length > 60) {
+                navHistory.labels.shift(); navHistory.live.shift(); navHistory.official.shift();
+            }
+            navChart.data.labels = navHistory.labels;
+            navChart.data.datasets[0].data = navHistory.live;
+            navChart.data.datasets[1].data = navHistory.official;
+            navChart.update('none'); // Update without animation for smoother streaming
+
+            document.getElementById('chart-sub').textContent = `${navHistory.labels.length} points logged (Auto-refresh: ${REFRESH_SECONDS}s)`;
+        }
+
+        // ─────────────────────────────────────────────────────────────────────────
+        //  Fund List & Search
+        // ─────────────────────────────────────────────────────────────────────────
+        let allFunds = [];
+
+        async function loadFundList() {
+            try {
+                const res = await fetch('/api/funds');
+                allFunds = await res.json();
+                renderFundList(allFunds);
+            } catch (e) {
+                console.error("Failed to load funds", e);
+                document.getElementById('fund-list').innerHTML = `<div class="loading-state">Server unreachable. Check backend.</div>`;
+            }
+        }
+
+        function renderFundList(funds) {
+            const el = document.getElementById('fund-list');
+            if (!funds.length) {
+                el.innerHTML = `<div class="loading-state">No funds match your search.</div>`;
+                return;
+            }
+            el.innerHTML = funds.map(f => {
+                const badgeRisk = f.risk === 'Very High' ? 'pill-risk-very' : f.risk === 'High' ? 'pill-risk-high' : 'pill-risk-mod';
+                const isActive = selectedFund?.id === f.id;
+                return `
+                    <div class="fund-card ${isActive ? 'active' : ''}" onclick="selectFund(${JSON.stringify(f).replace(/"/g, '&quot;')})">
+                        <div class="fc-content">
+                            <div class="fc-name">${f.name}</div>
+                            <div class="fc-amc">${f.amc}</div>
+                            <div class="fc-footer">
+                                <div class="badge-group">
+                                    <span class="pill pill-cat">${f.category}</span>
+                                    <span class="pill ${badgeRisk}">${f.risk}</span>
+                                </div>
+                                <div class="fc-holdings-count">${f.holdings_count} assets</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let searchTimeout;
+        document.getElementById('search-input').addEventListener('input', e => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                const q = e.target.value.trim().toLowerCase();
+                const filtered = q
+                    ? allFunds.filter(f =>
+                        f.name.toLowerCase().includes(q) ||
+                        f.amc.toLowerCase().includes(q) ||
+                        f.category.toLowerCase().includes(q))
+                    : allFunds;
+                renderFundList(filtered);
+            }, 200);
+        });
+
+        // ─────────────────────────────────────────────────────────────────────────
+        //  Fund Selection & Data Fetching
+        // ─────────────────────────────────────────────────────────────────────────
+        async function selectFund(fund) {
+            selectedFund = fund;
+            navHistory.labels = []; navHistory.live = []; navHistory.official = [];
+
+            // UI State updates
+            document.getElementById('dashboard-area').classList.add('visible');
+            document.getElementById('ht-name').textContent = fund.name;
+            document.getElementById('ht-meta').textContent = `${fund.amc} | Category: ${fund.category}`;
+
+            document.getElementById('live-nav').innerHTML = '<span style="opacity:0.5; font-size: 2rem;">Loading...</span>';
+            document.getElementById('official-nav').innerHTML = '₹0.00';
+
+            const badge = document.getElementById('delta-badge');
+            badge.className = 'ht-delta neutral';
+            badge.innerHTML = '<span>Processing live feeds...</span>';
+
+            document.getElementById('holdings-tbody').innerHTML = `
+                <tr><td colspan="6"><div class="loading-state"><div class="spinner"></div>Analyzing real-time market data...</div></td></tr>
+            `;
+
+            renderFundList(allFunds); // Update active state visually
+
+            // Mobile formatting: Scroll slightly to dashboard
+            if (window.innerWidth <= 768) {
+                document.getElementById('dashboard-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            if (countdownIv) clearInterval(countdownIv);
+            await fetchNav();
+            startCountdown();
+        }
+
+        async function fetchNav() {
+            if (!selectedFund) return;
+            try {
+                const res = await fetch(`/api/nav/${selectedFund.id}`);
+                const data = await res.json();
+                if (data.error) {
+                    handleError(data.error);
+                    return;
+                }
+                renderDashboard(data);
+            } catch (e) {
+                handleError("Network Connection Error");
+            }
+        }
+
+        function handleError(msg) {
+            document.getElementById('live-nav').innerHTML = '<span style="color:var(--status-negative);font-size: 2rem;">Offline</span>';
+            document.getElementById('live-date').textContent = msg;
+            document.getElementById('delta-badge').innerHTML = '<span>Connection Failed</span>';
+        }
+
+        function renderDashboard(d) {
+            // Metrics mapping
+            document.getElementById('live-nav').textContent = `₹${d.live_inav.toFixed(4)}`;
+            document.getElementById('official-nav').textContent = `₹${d.official_nav.toFixed(4)}`;
+
+            const timeStr = new Date(d.updated_at).toLocaleTimeString('en-IN');
+            document.getElementById('live-date').textContent = `Synced: ${timeStr}`;
+
+            // Delta calculation
+            const badge = document.getElementById('delta-badge');
+            const isPos = d.delta > 0;
+            const isNeg = d.delta < 0;
+            const sign = isPos ? '+' : '';
+
+            badge.className = `ht-delta ${isPos ? 'positive' : isNeg ? 'negative' : 'neutral'}`;
+
+            const arrow = isPos ? '↑' : isNeg ? '↓' : '→';
+            badge.innerHTML = `<span>${arrow} ${sign}₹${Math.abs(d.delta).toFixed(4)}</span> <span style="opacity:0.8;font-size:0.9em;margin-left:0.5rem;">${sign}${d.delta_pct.toFixed(3)}%</span>`;
+
+            // Update Chart
+            pushChartPoint(d.live_inav, d.official_nav);
+
+            // Render Table Iteration
+            const tbody = document.getElementById('holdings-tbody');
+            if (!d.holdings?.length) {
+                tbody.innerHTML = `<tr><td colspan="6"><div class="loading-state">Portfolio data unavailable.</div></td></tr>`;
+                return;
+            }
+
+            const maxW = Math.max(...d.holdings.map(h => h.weight));
+
+            tbody.innerHTML = d.holdings.map(h => {
+                const dayRet = h.day_return;
+                const impact = h.nav_contribution;
+
+                const retClass = dayRet > 0 ? 'txt-pos' : dayRet < 0 ? 'txt-neg' : 'txt-neu';
+                const impClass = impact > 0 ? 'txt-pos' : impact < 0 ? 'txt-neg' : 'txt-neu';
+
+                const retStr = (dayRet > 0 ? '+' : '') + dayRet.toFixed(3) + '%';
+                const impStr = (impact > 0 ? '+' : '') + '₹' + Math.abs(impact).toFixed(4);
+
+                const barWidth = Math.max(2, Math.round((h.weight / maxW) * 100)); // Min 2% width for visibility
+
+                return `
+                <tr>
+                    <td>
+                        <div class="stock-info">
+                            <span class="stock-sym">${h.symbol.replace('.NS', '').replace('.BO', '')}</span>
+                            <span class="stock-name" title="${h.name}">${h.name}</span>
+                        </div>
+                    </td>
+                    <td class="num-col">
+                        <div class="weight-cell">
+                            <div class="w-bar-bg"><div class="w-bar-fill" style="width:${barWidth}%"></div></div>
+                            <span>${(h.weight * 100).toFixed(2)}%</span>
+                        </div>
+                    </td>
+                    <td class="num-col" style="color:var(--text-secondary);">₹${h.prev_close.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="num-col">₹${h.live_price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                    <td class="num-col ${retClass}">${retStr}</td>
+                    <td class="num-col ${impClass}">${impStr}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // ─────────────────────────────────────────────────────────────────────────
+        //  Utilities
+        // ─────────────────────────────────────────────────────────────────────────
+        function startCountdown() {
+            countdown = REFRESH_SECONDS;
+            const timerEl = document.getElementById('hd-timer');
+            const progEl = document.getElementById('reload-prog');
+
+            countdownIv = setInterval(async () => {
+                countdown--;
+                const pct = (countdown / REFRESH_SECONDS) * 100;
+
+                // Keep the width animation smooth
+                if (progEl) {
+                    progEl.style.transition = countdown === REFRESH_SECONDS - 1 ? 'none' : 'width 1s linear';
+                    progEl.style.width = pct + '%';
+                }
+
+                if (timerEl) timerEl.textContent = `Refresh in ${countdown}s`;
+
+                if (countdown <= 0) {
+                    clearInterval(countdownIv);
+                    await fetchNav();
+                    startCountdown();
+                }
+            }, 1000);
+        }
+
+        function checkMarketHours() {
+            const now = new Date();
+            const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
+            const ist = new Date(istStr);
+
+            const h = ist.getHours();
+            const m = ist.getMinutes();
+            const day = ist.getDay();
+
+            const isWeekday = day >= 1 && day <= 5;
+            const isAfterOpen = h > 9 || (h === 9 && m >= 15);
+            const isBeforeClose = h < 15 || (h === 15 && m <= 30);
+
+            const isOpen = isWeekday && isAfterOpen && isBeforeClose;
+
+            const statusEl = document.getElementById('market-status');
+            const textEl = document.getElementById('market-text');
+
+            if (isOpen) {
+                statusEl.className = 'market-status open';
+                textEl.textContent = 'NSE Open';
+            } else {
+                statusEl.className = 'market-status closed';
+                textEl.textContent = 'NSE Closed';
+            }
+        }
+
+        // Boot
+        initChart();
+        loadFundList();
+        checkMarketHours();
+        setInterval(checkMarketHours, 60000); // Check market status every minute
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,18 @@
+# Secrets — never commit these
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+
+# Logs
+*.log
+market_engine.log
+
+# Editor
+.vscode/
+.idea/
