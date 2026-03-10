@@ -284,7 +284,7 @@ async def get_live_inav(fund_id: str) -> Dict[str, Any]:
 
     holdings      = fund["holdings"]
     expense_ratio = fund.get("expense_ratio", 0.0)   # Annual %, e.g. 0.63
-    symbols       = [h["symbol"] for h in holdings]
+    symbols       = [h["symbol"].strip() for h in holdings]
 
     # Fetch official NAV and live prices concurrently
     loop = asyncio.get_running_loop()
@@ -305,7 +305,7 @@ async def get_live_inav(fund_id: str) -> Dict[str, Any]:
     port_return = 0.0
 
     for h in holdings:
-        sym    = h["symbol"]
+        sym    = h["symbol"].strip()
         weight = h["weight"]
         price_tuple = prices.get(sym)
 

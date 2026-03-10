@@ -827,7 +827,7 @@ export default function Dashboard() {
                               </div>
                             </td>
                             <td className="px-6 py-4 border-b border-[#f3f4f6] text-right text-[14px] font-medium text-[#1c1c1f]">
-                              {(h.weight * 100).toFixed(2)}%
+                              {h.weight.toFixed(2)}%
                             </td>
                             <td className="px-6 py-4 border-b border-[#f3f4f6] text-right text-[14px] font-medium text-[#1c1c1f]">
                               ₹{h.live_price.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
